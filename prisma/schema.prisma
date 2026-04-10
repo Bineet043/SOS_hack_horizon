@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id               String   @id @default(cuid())
+  name             String
+  bloodType        String?
+  allergies        String?
+  primaryPhysician String?
+  emergencyContact String? // ICE contact number
+  createdAt        DateTime @default(now())
+  incidents        Incident[]
+}
+
+model Responder {
+  id          String   @id @default(cuid())
+  type        String   // "Ambulance" or "Hospital"
+  name        String
+  status      String   @default("Available") // Available, Busy, Offline
+  latitude    Float
+  longitude   Float
+  contactInfo String?
+  incidents   Incident[] // For responders assigned to an incident
+}
+
+model Incident {
+  id          String   @id @default(cuid())
+  victimId    String?
+  victim      User?    @relation(fields: [victimId], references: [id])
+  status      String   @default("Pending") // Pending, Dispatched, Resolved
+  latitude    Float
+  longitude   Float
+  accuracy    Float?   // GPS accuracy in meters
+  responderId String?
+  responder   Responder? @relation(fields: [responderId], references: [id])
+  aiMetadata  String? // Store stringified JSON from Gemini
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
